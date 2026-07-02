@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "rkymod",
+	"version": "${version}",
+	"name": "RkyMod",
+	"description": "This is Minecraft Dungeons mod in Original Minecraft.  ",
+	"authors": [
+		"Rky"
+	],
+	"contact": {
+
+	},
+	"license": "MIT",
+	"icon": "assets/rkymod/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.rky.rkymod.RkyMod"
+		],
+		"fabric-datagen": [
+			"net.rky.rkymod.RkyModDataGenerator"
+		],
+        "client": [
+          "net.rky.rkymod.RkyModClient"
+        ]
+
+	},
+	"mixins": [
+		"rkymod.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
