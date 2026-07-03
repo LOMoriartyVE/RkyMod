@@ -26,7 +26,11 @@
 
 	},
 	"mixins": [
-		"rkymod.mixins.json"
+		"rkymod.mixins.json",
+		{
+			"config": "rkymod.client.mixins.json",
+			"environment": "client"
+		}
 	],
 	"depends": {
 		"fabricloader": ">=0.19.3",
