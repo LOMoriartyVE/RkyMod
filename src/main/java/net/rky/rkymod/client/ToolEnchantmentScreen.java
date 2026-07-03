@@ -64,7 +64,7 @@ public class ToolEnchantmentScreen extends Screen {
         int centerX = this.width / 2;
         int centerY = this.height / 2;
 
-        int panelWidth = 270;
+        int panelWidth = 300; // Increased width
         int panelHeight = 320;
         int left = centerX - panelWidth / 2;
         int top = centerY - panelHeight / 2;
@@ -121,7 +121,7 @@ public class ToolEnchantmentScreen extends Screen {
             context.drawText(this.textRenderer, Text.literal("◆ Chains (Special)").formatted(net.minecraft.util.Formatting.LIGHT_PURPLE), left + 15, infoY, 0xFFAA55FF, false);
         }
 
-        // 5. Render Large Tool Icon (Top Right) - Increased to 6.0x
+        // 5. Render Large Tool Icon (Top Right)
         context.getMatrices().push();
         context.getMatrices().translate(left + panelWidth - 55, top + 45, 0);
         context.getMatrices().scale(6.0f, 6.0f, 6.0f);
@@ -130,7 +130,7 @@ public class ToolEnchantmentScreen extends Screen {
 
         // 6. Horizontal Stats Column Row (Power, Speed, Area/Arrow)
         int barY = top + 130;
-        int barWidth = 65;
+        int barWidth = 70; // Increased bar width slightly
         int power = 5;
         int speed = 5;
         int areaOrArrow = 4;
@@ -147,29 +147,29 @@ public class ToolEnchantmentScreen extends Screen {
         }
 
         // Power Column
-        context.drawText(this.textRenderer, Text.literal("POWER").formatted(net.minecraft.util.Formatting.BOLD), left + 15, barY, 0xFFAA5555, false);
-        context.fill(left + 15, barY + 10, left + 15 + barWidth, barY + 13, 0xFF222222);
-        context.fill(left + 15, barY + 10, left + 15 + (power * barWidth / 10), barY + 13, 0xFFEE5555);
+        context.drawText(this.textRenderer, Text.literal("POWER").formatted(net.minecraft.util.Formatting.BOLD), left + 20, barY, 0xFFAA5555, false);
+        context.fill(left + 20, barY + 10, left + 20 + barWidth, barY + 13, 0xFF222222);
+        context.fill(left + 20, barY + 10, left + 20 + (power * barWidth / 10), barY + 13, 0xFFEE5555);
 
         // Speed Column
-        context.drawText(this.textRenderer, Text.literal("SPEED").formatted(net.minecraft.util.Formatting.BOLD), left + 100, barY, 0xFF55AA55, false);
-        context.fill(left + 100, barY + 10, left + 100 + barWidth, barY + 13, 0xFF222222);
-        context.fill(left + 100, barY + 10, left + 100 + (speed * barWidth / 10), barY + 13, 0xFF55FF55);
+        context.drawText(this.textRenderer, Text.literal("SPEED").formatted(net.minecraft.util.Formatting.BOLD), left + 115, barY, 0xFF55AA55, false);
+        context.fill(left + 115, barY + 10, left + 115 + barWidth, barY + 13, 0xFF222222);
+        context.fill(left + 115, barY + 10, left + 115 + (speed * barWidth / 10), barY + 13, 0xFF55FF55);
 
         // Area/Arrow Column
         String rangeName = isBow ? "ARROW" : "AREA";
         int rangeColor = isBow ? 0xFFFFAA00 : 0xFF55AAAA;
-        context.drawText(this.textRenderer, Text.literal(rangeName).formatted(net.minecraft.util.Formatting.BOLD), left + 185, barY, rangeColor, false);
-        context.fill(left + 185, barY + 10, left + 185 + barWidth, barY + 13, 0xFF222222);
-        context.fill(left + 185, barY + 10, left + 185 + (areaOrArrow * barWidth / 10), barY + 13, rangeColor);
+        context.drawText(this.textRenderer, Text.literal(rangeName).formatted(net.minecraft.util.Formatting.BOLD), left + 210, barY, rangeColor, false);
+        context.fill(left + 210, barY + 10, left + 210 + barWidth, barY + 13, 0xFF222222);
+        context.fill(left + 210, barY + 10, left + 210 + (areaOrArrow * barWidth / 10), barY + 13, rangeColor);
 
         // 7. Render Enchantments Title
         context.drawText(this.textRenderer, Text.literal("Enchantments").formatted(net.minecraft.util.Formatting.UNDERLINE), left + 15, top + 165, 0xFFCC88FF, true);
 
         // 8. Render Sockets & Options (Centered, 44x44 Sockets, 24x24 Options)
-        int slotStartX = left + 33; // Centered starting position
+        int slotStartX = left + 43; // Re-centered starting position for width 300 and spacing 85
         int slotStartY = top + 205;
-        int slotSpacing = 80;
+        int slotSpacing = 85;
 
         for (int i = 0; i < data.slots().size(); i++) {
             EnchantmentSlot slot = data.slots().get(i);
@@ -320,8 +320,8 @@ public class ToolEnchantmentScreen extends Screen {
     private void drawInfoSidePanel(DrawContext context, int mainLeft, int mainTop) {
         if (inspectedEnchantId.isEmpty()) return;
 
-        int sideLeft = mainLeft - 145;
-        int sideWidth = 140;
+        int sideWidth = 160; // Increased width
+        int sideLeft = mainLeft - sideWidth - 5; // 5px gap
         int sideHeight = 320;
 
         // Card structure
@@ -331,13 +331,32 @@ public class ToolEnchantmentScreen extends Screen {
         context.fill(sideLeft, mainTop, sideLeft + 2, mainTop + sideHeight, 0x55888888);
         context.fill(sideLeft + sideWidth - 2, mainTop, sideLeft + sideWidth, mainTop + sideHeight, 0x55888888);
 
-        // Title
+        // Enchantment Name and rot45/-45 Diamond Image beside it (left side of title)
         String name = getEnchantName(inspectedEnchantId);
-        context.drawText(this.textRenderer, Text.literal(name).formatted(net.minecraft.util.Formatting.BOLD, net.minecraft.util.Formatting.YELLOW), sideLeft + 10, mainTop + 15, 0xFFFFCC00, true);
+        int color = getEnchantColor(inspectedEnchantId);
+
+        // Draw diamond icon
+        int cx = sideLeft + 20;
+        int cy = mainTop + 20;
+        context.getMatrices().push();
+        context.getMatrices().translate(cx, cy, 0);
+        context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45));
+        context.fill(-10, -10, 10, 10, 0xFF333333);
+        context.fill(-9, -9, 9, 9, color | 0xFF000000);
+        context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-45));
+        Identifier textureId = getEnchantmentTexture(inspectedEnchantId);
+        if (client != null && client.getResourceManager().getResource(textureId).isPresent()) {
+            RenderSystem.setShaderTexture(0, textureId);
+            context.drawTexture(textureId, -7, -7, 0, 0, 14, 14, 14, 14);
+        }
+        context.getMatrices().pop();
+
+        // Draw Title text shifted right to accommodate diamond icon
+        context.drawText(this.textRenderer, Text.literal(name).formatted(net.minecraft.util.Formatting.BOLD, net.minecraft.util.Formatting.YELLOW), sideLeft + 35, mainTop + 16, 0xFFFFCC00, true);
 
         // Description textwrapping
-        List<String> descLines = wrapDescription(getEnchantDescription(inspectedEnchantId), 120);
-        int dy = mainTop + 28;
+        List<String> descLines = wrapDescription(getEnchantDescription(inspectedEnchantId), sideWidth - 25);
+        int dy = mainTop + 35;
         for (String line : descLines) {
             context.drawText(this.textRenderer, Text.literal(line).formatted(net.minecraft.util.Formatting.GRAY), sideLeft + 10, dy, 0xFFAAAAAA, false);
             dy += 10;
@@ -353,10 +372,17 @@ public class ToolEnchantmentScreen extends Screen {
 
         for (int l = 1; l <= 3; l++) {
             boolean unlocked = l <= currentLvl;
-            net.minecraft.util.Formatting color = unlocked ? net.minecraft.util.Formatting.GREEN : (l == currentLvl + 1 ? net.minecraft.util.Formatting.WHITE : net.minecraft.util.Formatting.DARK_GRAY);
-            context.drawText(this.textRenderer, Text.literal("Tier " + l + ": " + getTierDesc(inspectedEnchantId, l)).formatted(color), sideLeft + 10, dy, 0xFFFFFFFF, false);
+            net.minecraft.util.Formatting formatColor = unlocked ? net.minecraft.util.Formatting.GREEN : (l == currentLvl + 1 ? net.minecraft.util.Formatting.WHITE : net.minecraft.util.Formatting.DARK_GRAY);
+            context.drawText(this.textRenderer, Text.literal("Tier " + l + ": " + getTierDesc(inspectedEnchantId, l)).formatted(formatColor), sideLeft + 10, dy, 0xFFFFFFFF, false);
             dy += 10;
-            context.drawText(this.textRenderer, Text.literal("  Cost: " + l + " Point(s)").formatted(color), sideLeft + 10, dy, 0xFFFFFFFF, false);
+
+            // Cost: EP Texture and Number next to it
+            context.getMatrices().push();
+            context.getMatrices().translate(0, 0, 100);
+            context.drawTexture(EP_TEXTURE, sideLeft + 10, dy - 1, 0, 0, 12, 12, 12, 12);
+            context.drawText(this.textRenderer, "x " + l, sideLeft + 26, dy + 1, formatColor.getColorValue(), false);
+            context.getMatrices().pop();
+
             dy += 14;
         }
 
@@ -375,9 +401,29 @@ public class ToolEnchantmentScreen extends Screen {
         int btnColor = active ? 0xFF8844AA : 0xFF333333;
         context.fill(sideLeft + 15, btnY, sideLeft + sideWidth - 15, btnY + 22, btnColor);
 
-        String btnText = isMax ? "MAXED" : (conflicted ? "BLOCKED" : ("UPGRADE (" + (currentLvl + 1) + ")"));
-        int textW = this.textRenderer.getWidth(btnText);
-        context.drawText(this.textRenderer, btnText, sideLeft + sideWidth / 2 - textW / 2, btnY + 7, active ? 0xFFFFFFFF : 0xFF888888, true);
+        if (isMax) {
+            String maxTxt = "MAXED";
+            int tw = this.textRenderer.getWidth(maxTxt);
+            context.drawText(this.textRenderer, maxTxt, sideLeft + sideWidth / 2 - tw / 2, btnY + 7, 0xFF888888, true);
+        } else if (conflicted) {
+            String blockTxt = "BLOCKED";
+            int tw = this.textRenderer.getWidth(blockTxt);
+            context.drawText(this.textRenderer, blockTxt, sideLeft + sideWidth / 2 - tw / 2, btnY + 7, 0xFF888888, true);
+        } else {
+            // Draw UPGRADE + EP Texture + Cost Number
+            String upgradeTxt = "UPGRADE ";
+            int uWidth = this.textRenderer.getWidth(upgradeTxt);
+            int totalW = uWidth + 12 + 12; // UPGRADE text + EP icon + "xX" text width
+            int startX = sideLeft + sideWidth / 2 - totalW / 2;
+
+            context.drawText(this.textRenderer, upgradeTxt, startX, btnY + 7, active ? 0xFFFFFFFF : 0xFF888888, true);
+            
+            context.getMatrices().push();
+            context.getMatrices().translate(0, 0, 100);
+            context.drawTexture(EP_TEXTURE, startX + uWidth, btnY + 5, 0, 0, 12, 12, 12, 12);
+            context.drawText(this.textRenderer, "x" + (currentLvl + 1), startX + uWidth + 14, btnY + 7, active ? 0xFFFFFFFF : 0xFF888888, true);
+            context.getMatrices().pop();
+        }
     }
 
     private List<String> wrapDescription(String desc, int maxWidth) {
@@ -404,19 +450,19 @@ public class ToolEnchantmentScreen extends Screen {
         int centerX = this.width / 2;
         int centerY = this.height / 2;
 
-        int panelWidth = 270;
+        int panelWidth = 300;
         int panelHeight = 320;
         int left = centerX - panelWidth / 2;
         int top = centerY - panelHeight / 2;
 
-        int slotStartX = left + 33;
+        int slotStartX = left + 43;
         int slotStartY = top + 205;
-        int slotSpacing = 80;
+        int slotSpacing = 85;
 
         // 1. Check side panel button clicks first
         if (!inspectedEnchantId.isEmpty()) {
-            int sideLeft = left - 145;
-            int sideWidth = 140;
+            int sideWidth = 160;
+            int sideLeft = left - sideWidth - 5;
             int sideHeight = 320;
             int btnY = top + sideHeight - 45;
 
