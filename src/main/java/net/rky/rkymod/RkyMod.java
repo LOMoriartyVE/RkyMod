@@ -82,6 +82,58 @@ public class RkyMod implements ModInitializer {
 			StunManager.tick();
 			ChainManager.tick();
 		});
+
+		net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			dispatcher.register(
+				net.minecraft.server.command.CommandManager.literal("giveep")
+					.requires(source -> source.hasPermissionLevel(2))
+					.then(net.minecraft.server.command.CommandManager.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+						.executes(context -> {
+							int amount = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "amount");
+							net.minecraft.server.network.ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+							if (player instanceof net.rky.rkymod.util.PlayerDataAccessor accessor) {
+								accessor.rkymod$setEnchantmentPoints(accessor.rkymod$getEnchantmentPoints() + amount);
+								context.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Gave " + amount + " Enchantment Point(s) to " + player.getName().getString()), true);
+							}
+							return 1;
+						})
+					)
+					.executes(context -> {
+						net.minecraft.server.network.ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+						if (player instanceof net.rky.rkymod.util.PlayerDataAccessor accessor) {
+							accessor.rkymod$setEnchantmentPoints(accessor.rkymod$getEnchantmentPoints() + 1);
+							context.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Gave 1 Enchantment Point to " + player.getName().getString()), true);
+						}
+						return 1;
+					})
+			);
+
+			dispatcher.register(
+				net.minecraft.server.command.CommandManager.literal("give")
+					.requires(source -> source.hasPermissionLevel(2))
+					.then(net.minecraft.server.command.CommandManager.literal("EP")
+						.then(net.minecraft.server.command.CommandManager.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+							.executes(context -> {
+								int amount = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "amount");
+								net.minecraft.server.network.ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+								if (player instanceof net.rky.rkymod.util.PlayerDataAccessor accessor) {
+									accessor.rkymod$setEnchantmentPoints(accessor.rkymod$getEnchantmentPoints() + amount);
+									context.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Gave " + amount + " Enchantment Point(s) to " + player.getName().getString()), true);
+								}
+								return 1;
+							})
+						)
+						.executes(context -> {
+							net.minecraft.server.network.ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+							if (player instanceof net.rky.rkymod.util.PlayerDataAccessor accessor) {
+								accessor.rkymod$setEnchantmentPoints(accessor.rkymod$getEnchantmentPoints() + 1);
+								context.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Gave 1 Enchantment Point to " + player.getName().getString()), true);
+							}
+							return 1;
+						})
+					)
+			);
+		});
 	}
 
 	public static Identifier id(String path) {

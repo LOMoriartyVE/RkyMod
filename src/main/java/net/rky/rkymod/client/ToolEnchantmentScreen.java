@@ -29,6 +29,8 @@ public class ToolEnchantmentScreen extends Screen {
     private int inspectedSlotIndex = -1;
     private String inspectedEnchantId = "";
 
+    private static final Identifier EP_TEXTURE = Identifier.of("rkymod", "textures/gui/enchantment_point.png");
+
     public ToolEnchantmentScreen(ItemStack stack) {
         super(Text.literal("Tool Enchantment Screen"));
     }
@@ -119,10 +121,10 @@ public class ToolEnchantmentScreen extends Screen {
             context.drawText(this.textRenderer, Text.literal("◆ Chains (Special)").formatted(net.minecraft.util.Formatting.LIGHT_PURPLE), left + 15, infoY, 0xFFAA55FF, false);
         }
 
-        // 5. Render Large Tool Icon (Top Right)
+        // 5. Render Large Tool Icon (Top Right) - Increased to 6.0x
         context.getMatrices().push();
-        context.getMatrices().translate(left + panelWidth - 45, top + 40, 0);
-        context.getMatrices().scale(4.0f, 4.0f, 4.0f);
+        context.getMatrices().translate(left + panelWidth - 55, top + 45, 0);
+        context.getMatrices().scale(6.0f, 6.0f, 6.0f);
         context.drawItem(freshStack, -8, -8);
         context.getMatrices().pop();
 
@@ -164,9 +166,9 @@ public class ToolEnchantmentScreen extends Screen {
         // 7. Render Enchantments Title
         context.drawText(this.textRenderer, Text.literal("Enchantments").formatted(net.minecraft.util.Formatting.UNDERLINE), left + 15, top + 165, 0xFFCC88FF, true);
 
-        // 8. Render Sockets & Options
-        int slotStartX = left + 55;
-        int slotStartY = top + 210;
+        // 8. Render Sockets & Options (Centered, 44x44 Sockets, 24x24 Options)
+        int slotStartX = left + 33; // Centered starting position
+        int slotStartY = top + 205;
         int slotSpacing = 80;
 
         for (int i = 0; i < data.slots().size(); i++) {
@@ -174,39 +176,42 @@ public class ToolEnchantmentScreen extends Screen {
             int sx = slotStartX + i * slotSpacing;
             int sy = slotStartY;
 
-            // Slot is size 32x32
+            // Slot is size 44x44
             if (slot.selectedId().isEmpty()) {
-                // Empty Socket diamond boundary
+                // Empty Socket diamond boundary (rotated by 45)
                 context.getMatrices().push();
-                context.getMatrices().translate(sx + 16, sy + 16, 0);
+                context.getMatrices().translate(sx + 22, sy + 22, 0);
                 context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45));
-                context.fill(-16, -16, 16, 16, 0xFF333333);
-                context.fill(-15, -15, 15, 15, 0xFF181818);
+                context.fill(-22, -22, 22, 22, 0xFF333333);
+                context.fill(-21, -21, 21, 21, 0xFF181818);
                 context.getMatrices().pop();
 
-                // Draw the 4 options around it as small diamonds (size 16x16)
-                drawOptionDiamond(context, sx + 8, sy - 22, 0, slot, i, mouseX, mouseY); // Top
-                drawOptionDiamond(context, sx + 38, sy + 8, 1, slot, i, mouseX, mouseY); // Right
-                drawOptionDiamond(context, sx + 8, sy + 38, 2, slot, i, mouseX, mouseY); // Bottom
-                drawOptionDiamond(context, sx - 22, sy + 8, 3, slot, i, mouseX, mouseY); // Left
+                // Draw the 4 options around it as small diamonds (size 24x24)
+                drawOptionDiamond(context, sx + 10, sy - 24, 0, slot, i, mouseX, mouseY); // Top
+                drawOptionDiamond(context, sx + 44, sy + 10, 1, slot, i, mouseX, mouseY); // Right
+                drawOptionDiamond(context, sx + 10, sy + 44, 2, slot, i, mouseX, mouseY); // Bottom
+                drawOptionDiamond(context, sx - 24, sy + 10, 3, slot, i, mouseX, mouseY); // Left
 
-                context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Empty"), sx + 16, sy + 52, 0xFF888888);
+                context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Empty"), sx + 22, sy + 70, 0xFF888888);
             } else {
                 // Occupied Socket: draw background diamond with enchantment color
                 int col = getEnchantColor(slot.selectedId());
                 context.getMatrices().push();
-                context.getMatrices().translate(sx + 16, sy + 16, 0);
+                context.getMatrices().translate(sx + 22, sy + 22, 0);
                 context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45));
 
-                // Draw outline and background diamond
-                context.fill(-16, -16, 16, 16, 0xFF333333); // outline
-                context.fill(-15, -15, 15, 15, col | 0xFF000000); // colored body
+                // Draw outline and background diamond (size 44x44)
+                context.fill(-22, -22, 22, 22, 0xFF333333); // outline
+                context.fill(-21, -21, 21, 21, col | 0xFF000000); // colored body
 
-                // Draw texture rotated inside diamond (size 30x30, covering almost entire slot!)
+                // Rotate back by -45 degrees so the image is UPRIGHT (not rotated!)
+                context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-45));
+
+                // Draw texture upright (size 28x28 inside the slot!)
                 Identifier textureId = getEnchantmentTexture(slot.selectedId());
                 if (client != null && client.getResourceManager().getResource(textureId).isPresent()) {
                     RenderSystem.setShaderTexture(0, textureId);
-                    context.drawTexture(textureId, -15, -15, 0, 0, 30, 30, 30, 30);
+                    context.drawTexture(textureId, -14, -14, 0, 0, 28, 28, 28, 28);
                 }
 
                 context.getMatrices().pop();
@@ -215,19 +220,19 @@ public class ToolEnchantmentScreen extends Screen {
                 String lvlStr = "I";
                 if (slot.level() == 2) lvlStr = "II";
                 if (slot.level() >= 3) lvlStr = "III";
-                context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(lvlStr).formatted(net.minecraft.util.Formatting.BOLD), sx + 16, sy + 12, 0xFFFFFFFF);
+                context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(lvlStr).formatted(net.minecraft.util.Formatting.BOLD), sx + 22, sy + 16, 0xFFFFFFFF);
 
                 // Draw Upgrade state text below
                 if (slot.level() < 3) {
-                    boolean hover = mouseX >= sx && mouseX <= sx + 32 && mouseY >= sy && mouseY <= sy + 32;
+                    boolean hover = mouseX >= sx && mouseX <= sx + 44 && mouseY >= sy && mouseY <= sy + 44;
                     int btnColor = hover ? 0xFFAA55FF : 0xFF8844AA;
-                    context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("UPGRADE").formatted(net.minecraft.util.Formatting.BOLD), sx + 16, sy + 52, btnColor);
+                    context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("UPGRADE").formatted(net.minecraft.util.Formatting.BOLD), sx + 22, sy + 70, btnColor);
                 } else {
-                    context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("MAX").formatted(net.minecraft.util.Formatting.BOLD), sx + 16, sy + 52, 0xFF55FF55);
+                    context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("MAX").formatted(net.minecraft.util.Formatting.BOLD), sx + 22, sy + 70, 0xFF55FF55);
                 }
 
                 // Tooltip
-                if (mouseX >= sx && mouseX <= sx + 32 && mouseY >= sy && mouseY <= sy + 32) {
+                if (mouseX >= sx && mouseX <= sx + 44 && mouseY >= sy && mouseY <= sy + 44) {
                     List<Text> tooltip = new ArrayList<>();
                     tooltip.add(Text.literal(getEnchantName(slot.selectedId())).formatted(net.minecraft.util.Formatting.LIGHT_PURPLE, net.minecraft.util.Formatting.BOLD));
                     tooltip.add(Text.literal("Level " + slot.level()).formatted(net.minecraft.util.Formatting.GRAY));
@@ -266,11 +271,11 @@ public class ToolEnchantmentScreen extends Screen {
             context.fill(sx + 10, sy + 34, sx + 10 + filled, sy + 38, 0xFFC05DF2);
         }
 
-        // Draw Enchantment Points with icon
+        // Draw Enchantment Points with custom EP texture
         context.getMatrices().push();
         context.getMatrices().translate(0, 0, 100);
-        context.drawItem(new ItemStack(Items.AMETHYST_SHARD), sx + 6, sy + 43);
-        context.drawText(this.textRenderer, Text.literal("Points: " + ClientPlayerData.points).formatted(net.minecraft.util.Formatting.GOLD), sx + 26, sy + 48, 0xFFFFAA00, true);
+        context.drawTexture(EP_TEXTURE, sx + 6, sy + 45, 0, 0, 12, 12, 12, 12);
+        context.drawText(this.textRenderer, Text.literal("Points: " + ClientPlayerData.points).formatted(net.minecraft.util.Formatting.GOLD), sx + 22, sy + 48, 0xFFFFAA00, true);
         context.getMatrices().pop();
     }
 
@@ -278,25 +283,28 @@ public class ToolEnchantmentScreen extends Screen {
         if (optIdx >= slot.options().size()) return;
         String enchantId = slot.options().get(optIdx);
 
-        int cx = x + 8;
-        int cy = y + 8;
+        int cx = x + 12;
+        int cy = y + 12;
 
-        boolean hover = mouseX >= x && mouseX <= x + 16 && mouseY >= y && mouseY <= y + 16;
+        boolean hover = mouseX >= x && mouseX <= x + 24 && mouseY >= y && mouseY <= y + 24;
         int color = getEnchantColor(enchantId);
 
         context.getMatrices().push();
         context.getMatrices().translate(cx, cy, 0);
         context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45));
 
-        // Draw option outline and body
-        context.fill(-8, -8, 8, 8, hover ? 0xFFFFFFFF : 0xFF666666);
-        context.fill(-7, -7, 7, 7, color | 0xFF000000);
+        // Draw option outline and body (size 24x24)
+        context.fill(-12, -12, 12, 12, hover ? 0xFFFFFFFF : 0xFF666666);
+        context.fill(-11, -11, 11, 11, color | 0xFF000000);
 
-        // Draw option texture inside (size 14x14, covering option diamond completely!)
+        // Rotate back by -45 degrees so the option image is UPRIGHT (not rotated!)
+        context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-45));
+
+        // Draw option texture upright (size 16x16 inside!)
         Identifier textureId = getEnchantmentTexture(enchantId);
         if (client != null && client.getResourceManager().getResource(textureId).isPresent()) {
             RenderSystem.setShaderTexture(0, textureId);
-            context.drawTexture(textureId, -7, -7, 0, 0, 14, 14, 14, 14);
+            context.drawTexture(textureId, -8, -8, 0, 0, 16, 16, 16, 16);
         }
 
         context.getMatrices().pop();
@@ -401,8 +409,8 @@ public class ToolEnchantmentScreen extends Screen {
         int left = centerX - panelWidth / 2;
         int top = centerY - panelHeight / 2;
 
-        int slotStartX = left + 55;
-        int slotStartY = top + 210;
+        int slotStartX = left + 33;
+        int slotStartY = top + 205;
         int slotSpacing = 80;
 
         // 1. Check side panel button clicks first
@@ -432,32 +440,32 @@ public class ToolEnchantmentScreen extends Screen {
 
             if (slot.selectedId().isEmpty()) {
                 // Top option
-                if (checkClick(sx + 8, sy - 22, mouseX, mouseY)) {
+                if (checkClick(sx + 10, sy - 24, mouseX, mouseY)) {
                     inspectedSlotIndex = i;
                     inspectedEnchantId = slot.options().get(0);
                     return true;
                 }
                 // Right option
-                if (slot.options().size() > 1 && checkClick(sx + 38, sy + 8, mouseX, mouseY)) {
+                if (slot.options().size() > 1 && checkClick(sx + 44, sy + 10, mouseX, mouseY)) {
                     inspectedSlotIndex = i;
                     inspectedEnchantId = slot.options().get(1);
                     return true;
                 }
                 // Bottom option
-                if (slot.options().size() > 2 && checkClick(sx + 8, sy + 38, mouseX, mouseY)) {
+                if (slot.options().size() > 2 && checkClick(sx + 10, sy + 44, mouseX, mouseY)) {
                     inspectedSlotIndex = i;
                     inspectedEnchantId = slot.options().get(2);
                     return true;
                 }
                 // Left option
-                if (slot.options().size() > 3 && checkClick(sx - 22, sy + 8, mouseX, mouseY)) {
+                if (slot.options().size() > 3 && checkClick(sx - 24, sy + 10, mouseX, mouseY)) {
                     inspectedSlotIndex = i;
                     inspectedEnchantId = slot.options().get(3);
                     return true;
                 }
             } else {
-                // Occupied slot center click
-                if (mouseX >= sx && mouseX <= sx + 32 && mouseY >= sy && mouseY <= sy + 32) {
+                // Occupied slot center click (size 44x44)
+                if (mouseX >= sx && mouseX <= sx + 44 && mouseY >= sy && mouseY <= sy + 44) {
                     if (button == 1) { // Right click -> Reset / Refund
                         sendUpgradePacket(i, "");
                         if (inspectedSlotIndex == i) {
@@ -476,7 +484,7 @@ public class ToolEnchantmentScreen extends Screen {
     }
 
     private boolean checkClick(int x, int y, double mouseX, double mouseY) {
-        return mouseX >= x && mouseX <= x + 16 && mouseY >= y && mouseY <= y + 16;
+        return mouseX >= x && mouseX <= x + 24 && mouseY >= y && mouseY <= y + 24;
     }
 
     private void sendUpgradePacket(int slotIndex, String enchantmentId) {
