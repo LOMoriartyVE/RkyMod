@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "net.rky.rkymod.mixin.client",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"KeyboardMixin",
+		"InGameHudMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

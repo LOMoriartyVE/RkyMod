@@ -1,0 +1,25 @@
+{
+  "description": {
+    "translate": "enchantment.rkymod.chain"
+  },
+  "supported_items": [
+    "rkymod:jailors_scythe"
+  ],
+  "primary_items": [
+    "rkymod:jailors_scythe"
+  ],
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ]
+}
